@@ -1,0 +1,6 @@
+venv/
+__pycache__/
+*.pyc
+ml/student_score_model.joblib
+database/*.db
+.env

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}EduPulse{% endblock %} | Student Performance</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+{% if current_user %}
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="{{ url_for('index') }}"><span class="brand-mark">E</span><span>Edu<span class="brand-light">Pulse</span><small>PERFORMANCE PORTAL</small></span></a>
+    <div class="side-label">WORKSPACE</div>
+    {% if current_user.role == 'student' %}
+      <a class="nav-link {% if request.endpoint == 'student_dashboard' %}active{% endif %}" href="{{ url_for('student_dashboard') }}"><span>▦</span> My Dashboard</a>
+      <a class="nav-link {% if request.endpoint == 'submit_performance' %}active{% endif %}" href="{{ url_for('submit_performance') }}"><span>＋</span> Submit Performance</a>
+    {% elif current_user.role == 'teacher' %}
+      <a class="nav-link {% if request.endpoint in ['teacher_dashboard','review_submission'] %}active{% endif %}" href="{{ url_for('teacher_dashboard') }}"><span>▦</span> Review Dashboard</a>
+    {% else %}
+      <a class="nav-link active" href="{{ url_for('admin_dashboard') }}"><span>▦</span> Admin Overview</a>
+    {% endif %}
+    <div class="sidebar-bottom"><div class="user-mini"><div class="avatar">{{ current_user.name[:1]|upper }}</div><div><strong>{{ current_user.name }}</strong><small>{{ current_user.role|title }}</small></div></div><a class="nav-link logout" href="{{ url_for('logout') }}"><span>↪</span> Sign out</a></div>
+  </aside>
+  <main class="main-area"><header class="topbar"><div><span class="eyebrow">STUDENT PERFORMANCE SYSTEM</span><h1>{% block page_heading %}Dashboard{% endblock %}</h1></div><div class="top-user"><span class="online-dot"></span>{{ current_user.name }}</div></header>
+    <section class="page-content">
+{% else %}
+<div class="public-shell"><header class="public-nav"><a class="brand" href="{{ url_for('index') }}"><span class="brand-mark">E</span><span>Edu<span class="brand-light">Pulse</span><small>PERFORMANCE PORTAL</small></span></a><nav><a href="{{ url_for('login') }}">Sign in</a><a class="btn btn-primary btn-small" href="{{ url_for('register') }}">Create account</a></nav></header><main class="public-main">
+{% endif %}
+{% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}<div class="flash-stack">{% for category,message in messages %}<div class="flash flash-{{ category }}">{{ message }}<button type="button" class="flash-close" aria-label="Close">×</button></div>{% endfor %}</div>{% endif %}{% endwith %}
+{% block content %}{% endblock %}
+{% if current_user %}</section><footer class="footer">EduPulse · Student Performance Monitoring System</footer></main></div>{% else %}</main><footer class="public-footer">EduPulse · Student Performance Monitoring System</footer></div>{% endif %}
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body></html>
